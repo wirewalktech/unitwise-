@@ -42,4 +42,4 @@ console.log('site/data/sources.json and docs/DATA_SOURCES.md written');
 // The scorecard and questionnaire also run in the browser (preview mode): copy the shared modules.
 import { mkdirSync, copyFileSync } from 'node:fs';
 mkdirSync(join(root, 'site/assets/shared'), { recursive: true });
-for (const f of ['review.js', 'review-rules.js', 'questionnaire.js', 'util.js']) copyFileSync(join(root, 'api', f), join(root, 'site/assets/shared', f));
+for (const f of ['review.js', 'review-rules.js', 'questionnaire.js', 'util.js', 'extract.js']) copyFileSync(join(root, 'api', f), join(root, 'site/assets/shared', f));

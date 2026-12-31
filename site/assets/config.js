@@ -4,5 +4,5 @@ window.UNITWISE = {
   // Leave empty until the Worker is deployed: the site then runs in preview mode on sample data.
   API_BASE: '',
   // Display prices only. PLACEHOLDERS - set to match the Stripe prices you create.
-  PRICES: { pro: '$49', team: '$199' },
+  PRICES: { pro: '$49', team: '$199', report: '$29' },
 };

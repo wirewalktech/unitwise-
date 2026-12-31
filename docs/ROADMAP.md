@@ -10,10 +10,16 @@ Loaded: NYC, Florida, Cook County IL, Connecticut, Maryland, Philadelphia.
 4. **Cook County IL, California metros, Texas metros**: county connectors.
 5. **Everywhere else**: licensed parcel data (Regrid, ATTOM or similar) where no open file exists. Budget item.
 
+Not done yet:
+
+- Florida reserve-study (SIRS) and milestone-inspection status: the state publishes it only through an interactive viewer with no download; needs a records request or a scraper
+- Alert emails (needs a mail provider)
+- Scanned PDFs (needs OCR)
+- Storing uploaded files (today only the extracted figures are kept)
+
 Cross-cutting:
 
 - FEMA flood zone lookup by building location (fills the flood check automatically)
 - FHA approval status per project (HUD lookup has no API; needs a scheduled fetch or manual entry)
-- Document upload: budget, reserve study, insurance certificate, with fields extracted into the forms
 - Team accounts: shared entries inside an organization
 - Offering plan lookup (NY Attorney General) for sponsor and conversion history

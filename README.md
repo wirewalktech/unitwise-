@@ -53,6 +53,11 @@ npm test
 - Insurance checks: property, liability, fidelity, flood, D&O, lapsed dates
 - Questionnaire per building, pre-filled, printable
 - Free plan metering (5 building profiles a day) and Stripe Checkout / customer portal / signed webhooks
+- Document reader: budget, reserve study or insurance certificate (PDF text or pasted text) fills the forms; the user confirms each figure
+- Shared building data: figures a user opts to share (never their name or notes) feed the scorecard for the next user
+- Public 15% reserve check page (`site/check.html`), no sign-in, shareable result link
+- Lender packet: print-ready project file per building; included in paid plans or bought singly through Stripe
+- Alerts on watched buildings: daily check for new violations and recorded documents (NYC), registry status changes (Florida)
 - Source map for all 50 states and DC
 
 ## What is loaded

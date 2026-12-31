@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS users (
   stripe_customer_id TEXT,
   stripe_subscription_id TEXT,
   subscription_status TEXT,
+  report_credits INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -129,6 +130,7 @@ CREATE TABLE IF NOT EXISTS financials (
   underlying_mortgage_maturity TEXT, -- co-ops
   largest_owner_units INTEGER,
   owner_occupied_units INTEGER,
+  shared INTEGER NOT NULL DEFAULT 0,  -- 1 = contributor agreed to share these figures (anonymously) with other users
   notes TEXT,
   updated_at TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE (building_id, user_id, fiscal_year)
@@ -144,6 +146,7 @@ CREATE TABLE IF NOT EXISTS insurance (
   deductible REAL,
   replacement_cost REAL,
   expires TEXT,
+  shared INTEGER NOT NULL DEFAULT 0,
   notes TEXT,
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -177,3 +180,23 @@ CREATE TABLE IF NOT EXISTS assoc_financials (
 );
 CREATE INDEX IF NOT EXISTS idx_bld_assoc ON buildings(state, association);
 CREATE INDEX IF NOT EXISTS idx_bld_name ON buildings(name);
+
+-- Lender packets a user has unlocked (one-time purchase or included in a paid plan).
+CREATE TABLE IF NOT EXISTS reports (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  building_id INTEGER NOT NULL REFERENCES buildings(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, building_id)
+);
+
+-- Alerts on watched buildings, written by the daily check and by the data loaders.
+CREATE TABLE IF NOT EXISTS alerts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  building_id INTEGER NOT NULL REFERENCES buildings(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,                -- violation | registry | record
+  message TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  read_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_alerts_user ON alerts(user_id, read_at);

@@ -14,7 +14,7 @@ const env = {
   ALLOWED_ORIGINS: process.env.ALLOWED_ORIGINS || '',
   SITE_URL: process.env.SITE_URL || `http://localhost:${port}`,
   STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
-  STRIPE_PRICE_PRO: process.env.STRIPE_PRICE_PRO, STRIPE_PRICE_TEAM: process.env.STRIPE_PRICE_TEAM,
+  STRIPE_PRICE_REPORT: process.env.STRIPE_PRICE_REPORT, ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY, STRIPE_PRICE_PRO: process.env.STRIPE_PRICE_PRO, STRIPE_PRICE_TEAM: process.env.STRIPE_PRICE_TEAM,
   SOCRATA_APP_TOKEN: process.env.SOCRATA_APP_TOKEN,
 };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };

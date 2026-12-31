@@ -3,6 +3,8 @@ import { HttpError, json } from './util.js';
 import * as auth from './auth.js';
 import * as billing from './billing.js';
 import * as b from './buildings.js';
+import * as alerts from './alerts.js';
+import { extract } from './extract.js';
 
 const routes = [
   ['POST', /^\/api\/auth\/register$/, auth.register, { public: true }],
@@ -19,6 +21,11 @@ const routes = [
   ['PUT', /^\/api\/buildings\/(?<id>\d+)\/insurance$/, b.saveInsurance],
   ['DELETE', /^\/api\/buildings\/(?<id>\d+)\/insurance\/(?<coverage>[a-z]+)$/, b.deleteInsurance],
   ['PUT', /^\/api\/buildings\/(?<id>\d+)\/questionnaire$/, b.saveQuestionnaire],
+  ['POST', /^\/api\/buildings\/(?<id>\d+)\/report$/, b.report],
+  ['GET', /^\/api\/public\/buildings$/, b.publicSearch, { public: true }],
+  ['POST', /^\/api\/extract$/, extract],
+  ['GET', /^\/api\/alerts$/, alerts.list],
+  ['POST', /^\/api\/alerts\/read$/, alerts.markRead],
   ['POST', /^\/api\/watchlist\/(?<id>\d+)$/, b.watch],
   ['DELETE', /^\/api\/watchlist\/(?<id>\d+)$/, b.watch],
   ['GET', /^\/api\/watchlist$/, b.watchlist],

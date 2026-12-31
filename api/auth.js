@@ -15,7 +15,7 @@ async function hashPassword(password, saltB64) {
 }
 
 const publicUser = (u) => ({ id: u.id, email: u.email, name: u.name, org: u.org, role: u.role, plan: u.plan,
-  subscription_status: u.subscription_status, created_at: u.created_at });
+  subscription_status: u.subscription_status, report_credits: u.report_credits || 0, created_at: u.created_at });
 
 async function startSession(db, userId) {
   const token = b64url(crypto.getRandomValues(new Uint8Array(32)));

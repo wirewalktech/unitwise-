@@ -30,18 +30,27 @@ Then set `API_BASE` in `site/assets/config.js` to the Worker URL and push. Check
 
 ## 3. Stripe
 
-1. In Stripe, create two recurring prices (Pro and Team). Start in test mode.
+1. In Stripe, create two recurring prices (Pro and Team) and one one-time price (single lender packet). Start in test mode.
 2. Set the secrets. They are typed into the terminal, never committed:
    ```bash
    npx wrangler secret put STRIPE_SECRET_KEY
    npx wrangler secret put STRIPE_PRICE_PRO
    npx wrangler secret put STRIPE_PRICE_TEAM
+   npx wrangler secret put STRIPE_PRICE_REPORT
    ```
 3. Add a webhook endpoint in Stripe pointing at `<worker-url>/api/stripe/webhook` for
    `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`.
    Then `npx wrangler secret put STRIPE_WEBHOOK_SECRET` with the signing secret Stripe shows.
 4. Switch on the customer portal in Stripe settings.
 5. Set the display prices in `site/assets/config.js` (`PRICES`) to match. The shipped values are placeholders.
+
+## Optional: smarter document reading
+
+The document reader works out of the box with built-in rules. To have a model read documents instead (better on messy layouts), set `npx wrangler secret put ANTHROPIC_API_KEY`. Document text is then sent to the Anthropic API; say so in your privacy terms.
+
+## Alerts
+
+`wrangler.toml` schedules a daily check of watched buildings. Alerts show in the app under Watchlist. Email delivery is not wired up; it needs a mail provider.
 
 ## Notes
 

@@ -2,6 +2,7 @@
 // Timeshares and Mobile Homes public-records extracts, plus association financials reported to the state.
 //   node ingest/fl-dbpr.js [--sql out/fl.sql]
 import { loader, parseCsv } from './lib.js';
+import { notify } from '../api/alerts.js';
 const BASE = 'https://www2.myfloridalicense.com/sto/file_download/extracts/';
 const FILES = [['Condo_CW.csv', 'condo'], ['Condo_MD.csv', 'condo'], ['Condo_NF.csv', 'condo'], ['condo_CE.csv', 'condo'], ['condo_PB.csv', 'condo'], ['coopmailing.csv', 'coop']];
 const L = loader();
@@ -20,6 +21,10 @@ for (const [file, type] of FILES) {
       association: (r['Managing Entity Name'] || '').toUpperCase() || null, manager: (r['Managing Entity Route'] || '').replace(/^C\/O\s+/i, '') || null,
       reg_status: [r['Primary Status'], r['Secondary Status']].filter(Boolean).join(' / '), recorded_date: iso(r['Recorded Date'] || r['Incorporated Date']), source_version: today };
   }).filter((r) => r.source_key);
+  // Alert anyone watching a building whose registry status changed since the last load.
+  const prev = new Map(L.db.raw.prepare("SELECT source_key, id, reg_status FROM buildings WHERE source = 'fl_dbpr'").all().map((r) => [r.source_key, r]));
+  for (const r of rows) { const p = prev.get(r.source_key);
+    if (p && p.reg_status && p.reg_status !== r.reg_status) await notify(L.db, p.id, 'registry', `State registry status changed from "${p.reg_status}" to "${r.reg_status}".`); }
   await L.save(rows); console.log(file, rows.length);
 }
 

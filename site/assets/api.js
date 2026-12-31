@@ -2,6 +2,7 @@
 // sample public-record data, the scorecard computed in the browser, entries kept in this browser only.
 import { buildReview } from './shared/review.js';
 import { QUESTIONNAIRE, prefill } from './shared/questionnaire.js';
+import { extractFields } from './shared/extract.js';
 
 const cfg = window.UNITWISE || {};
 const local = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -17,7 +18,7 @@ export async function api(method, path, body) {
   const res = await fetch(BASE + path, { method, headers: { ...(body ? { 'content-type': 'application/json' } : {}), ...(getToken() ? { authorization: `Bearer ${getToken()}` } : {}) },
     body: body ? JSON.stringify(body) : undefined });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) { const e = new Error(data.error || `Request failed (${res.status})`); e.status = res.status; e.upgrade = data.upgrade; throw e; }
+  if (!res.ok) { const e = new Error(data.error || `Request failed (${res.status})`); e.status = res.status; e.upgrade = data.upgrade; e.report = data.report; throw e; }
   return data;
 }
 
@@ -42,7 +43,7 @@ const preview = {
     const u = lsGet(id); const fin = [...u.financials].sort((a, c) => c.fiscal_year - a.fiscal_year);
     const answers = { ...prefill(b, fin[0]), ...u.answers };
     const rep = (d.reported || {})[b.association] || [];
-    return { building: b, reported_financials: rep, unit_lots: 0, records: [], violations: [], financials: fin, insurance: u.insurance, answers, questionnaire: QUESTIONNAIRE,
+    return { building: b, reported_financials: rep, community: {}, unit_lots: 0, records: [], violations: [], financials: fin, insurance: u.insurance, answers, questionnaire: QUESTIONNAIRE,
       questionnaire_status: Object.keys(u.answers).length ? 'draft' : 'not started', watched: false,
       review: buildReview({ building: b, financials: fin[0], insurance: u.insurance, answers, reported: rep[0] }) };
   },
@@ -54,6 +55,11 @@ const preview = {
   async watch() { throw new Error('Watchlists need an account.'); },
   async watchlist() { return { results: [] }; },
   async stats() { return { coverage: (await loadPreview()).coverage }; },
+  async extract(text) { return extractFields(text); },
+  async report() { return { ok: true }; },
+  async alerts() { return { alerts: [], unread: 0 }; },
+  async alertsRead() {},
+  async publicSearch(q) { const d = await loadPreview(); const u = q.toUpperCase(); return { results: d.buildings.filter((b) => (b.address || '').startsWith(u) || (b.name || '').toUpperCase().startsWith(u)).slice(0, 8) }; },
 };
 
 const remote = {
@@ -67,6 +73,11 @@ const remote = {
   watch: (id, on) => api(on ? 'POST' : 'DELETE', `/api/watchlist/${id}`),
   watchlist: () => api('GET', '/api/watchlist'),
   stats: () => api('GET', '/api/stats'),
+  extract: (text) => api('POST', '/api/extract', { text }),
+  report: (id) => api('POST', `/api/buildings/${id}/report`),
+  alerts: () => api('GET', '/api/alerts'),
+  alertsRead: () => api('POST', '/api/alerts/read'),
+  publicSearch: (q) => api('GET', '/api/public/buildings?q=' + encodeURIComponent(q)),
 };
 
 export const store = isPreview ? preview : remote;
