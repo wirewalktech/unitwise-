@@ -6,6 +6,12 @@ import { QUESTIONNAIRE, prefill } from './questionnaire.js';
 
 const LIST_COLS = 'id, state, city, county, address, zip, name, ownership_type, year_built, floors, units_res, units_total';
 
+async function reported(env, b) {
+  if (!b.association) return [];
+  const r = await env.DB.prepare('SELECT fiscal_year_end, op_revenue, op_expenses, reserve_revenue, reserve_expenses, op_fund_balance, reserve_fund_balance FROM assoc_financials WHERE state = ? AND association = ? ORDER BY fiscal_year_end DESC LIMIT 8').bind(b.state, b.association).all();
+  return r.results;
+}
+
 export async function search(request, env) {
   const p = new URL(request.url).searchParams;
   const where = []; const args = [];
@@ -64,14 +70,15 @@ export async function detail(_req, env, ctx) {
   const b = await getBuilding(env, ctx.params.id);
   await meter(env, ctx.user, b.id);
   const d = await userData(env, b, ctx.user);
+  const rep = await reported(env, b);
   const records = await env.DB.prepare('SELECT doc_id, doc_type, doc_date, amount, unit FROM records WHERE building_id = ? ORDER BY doc_date DESC LIMIT 200').bind(b.id).all();
   const viol = await env.DB.prepare('SELECT agency, ref, category, status, issued, description FROM violations WHERE building_id = ? ORDER BY issued DESC LIMIT 200').bind(b.id).all();
   const units = await env.DB.prepare('SELECT COUNT(*) AS n FROM units WHERE building_id = ?').bind(b.id).first();
   const watched = await env.DB.prepare('SELECT 1 FROM watchlist WHERE user_id = ? AND building_id = ?').bind(ctx.user.id, b.id).first();
   return json({ building: b, unit_lots: units.n, records: records.results, violations: viol.results,
     financials: d.financials, insurance: d.insurance, answers: d.answers, questionnaire_status: d.questionnaire_status,
-    questionnaire: QUESTIONNAIRE, watched: Boolean(watched),
-    review: buildReview({ building: b, financials: d.financials[0], insurance: d.insurance, answers: d.answers, violations: d.violations }) });
+    questionnaire: QUESTIONNAIRE, watched: Boolean(watched), reported_financials: rep,
+    review: buildReview({ building: b, financials: d.financials[0], insurance: d.insurance, answers: d.answers, violations: d.violations, reported: rep[0] }) });
 }
 
 export async function enrich(_req, env, ctx) {
@@ -85,8 +92,9 @@ export async function enrich(_req, env, ctx) {
 export async function review(request, env, ctx) {
   const b = await getBuilding(env, ctx.params.id);
   const d = await userData(env, b, ctx.user);
+  const rep = await reported(env, b);
   const asOf = new URL(request.url).searchParams.get('as_of');
-  return json(buildReview({ building: b, financials: d.financials[0], insurance: d.insurance, answers: d.answers, violations: d.violations,
+  return json(buildReview({ building: b, financials: d.financials[0], insurance: d.insurance, answers: d.answers, violations: d.violations, reported: rep[0],
     asOf: /^\d{4}-\d{2}-\d{2}$/.test(asOf || '') ? asOf : today() }));
 }
 

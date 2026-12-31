@@ -7,7 +7,7 @@ const pct = (a, b) => (a === null || a === undefined || !b ? null : (100 * a) / 
 const fmtPct = (v) => `${v.toFixed(1)}%`;
 const usd = (v) => '$' + Math.round(v).toLocaleString('en-US');
 
-export function buildReview({ building: b, financials: f, insurance = [], answers = {}, violations = {}, asOf = today() }) {
+export function buildReview({ building: b, financials: f, insurance = [], answers = {}, violations = {}, reported = null, asOf = today() }) {
   const checks = [];
   const add = (area, title, status, detail, basis) => checks.push({ area, title, status, detail, basis });
   const units = b.units_res || b.units_total || null;
@@ -36,6 +36,15 @@ export function buildReview({ building: b, financials: f, insurance = [], answer
   if (f?.special_assessment_total > 0) add('Financial', 'Special assessments', 'warn',
     `${usd(f.special_assessment_total)} in current or planned special assessments. Document purpose, term and remaining balance.`, 'Lender must review purpose and affordability');
   else if (f) add('Financial', 'Special assessments', 'pass', 'None reported.', 'Lender must review purpose and affordability');
+
+  if (reported) {
+    const rb = reported.reserve_fund_balance; const yr = String(reported.fiscal_year_end || '').slice(0, 4);
+    if (rb != null) add('Financial', 'Reserve fund balance (state filing)', rb > 0 ? 'pass' : 'warn',
+      `${usd(rb)} in the replacement fund at fiscal year end ${yr}` + (reported.op_revenue ? `, against ${usd(reported.op_revenue)} operating revenue.` : '.')
+      + (rb > 0 ? '' : ' A zero balance usually means reserves were waived or not funded.'), 'Association financial report filed with the state regulator');
+    if (reported.op_revenue != null && reported.op_expenses != null && reported.op_expenses > reported.op_revenue * 1.05)
+      add('Financial', 'Operating result (state filing)', 'warn', `Operating expenses ${usd(reported.op_expenses)} exceeded revenue ${usd(reported.op_revenue)} in ${yr}.`, 'Association financial report filed with the state regulator');
+  }
 
   if (coop) {
     if (f?.underlying_mortgage_balance != null) {

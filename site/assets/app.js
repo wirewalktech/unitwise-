@@ -6,7 +6,7 @@ const n = (v) => (v == null || v === '' ? '-' : Number(v).toLocaleString('en-US'
 const usd = (v) => (v == null || v === '' ? '-' : '$' + Math.round(v).toLocaleString('en-US'));
 const TYPE = { condo: 'Condo', coop: 'Co-op', condop: 'Condop' };
 const badge = (t) => `<span class="badge ${esc(t)}">${TYPE[t] || esc(t)}</span>`;
-const banner = isPreview ? '<div class="note noprint"><b>Preview mode.</b> You are looking at a 300-building sample of NYC public records. Anything you enter stays in this browser. Accounts, live record lookups and the full database switch on when the API is connected.</div>' : '';
+const banner = isPreview ? '<div class="note noprint"><b>Preview mode.</b> You are looking at a sample of the largest buildings in each loaded state, from public records. Anything you enter stays in this browser. Accounts, live record lookups and the full database switch on when the API is connected.</div>' : '';
 
 if (!isPreview && !getToken()) location.replace('login.html');
 document.getElementById('who').textContent = isPreview ? 'Preview' : (getUser()?.email || '');
@@ -31,10 +31,11 @@ async function route() {
 let lastSearch = { q: '', state: '', type: '', min_units: '', offset: 0 };
 async function searchPage() {
   const s = lastSearch;
+  const states = [...new Set((await store.stats().catch(() => ({ coverage: [] }))).coverage.map((c) => c.state))].sort();
   view.innerHTML = `${banner}<h2>Find a building</h2>
   <form class="filters card" id="sf">
-    <div class="wide"><label>Address or ZIP</label><input name="q" value="${esc(s.q)}" placeholder="e.g. 200 EAST 69 STREET or 10021"></div>
-    <div><label>State</label><select name="state"><option value="">All</option><option ${s.state === 'NY' ? 'selected' : ''}>NY</option></select></div>
+    <div class="wide"><label>Address, building name or ZIP</label><input name="q" value="${esc(s.q)}" placeholder="e.g. 875 N MICHIGAN, OCEAN TOWERS or 33139"></div>
+    <div><label>State</label><select name="state"><option value="">All</option>${states.map((c) => `<option ${s.state === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
     <div><label>Type</label><select name="type"><option value="">All</option>${Object.entries(TYPE).map(([k, v]) => `<option value="${k}" ${s.type === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
     <div><label>Min units</label><input name="min_units" type="number" min="0" value="${esc(s.min_units)}"></div>
     <div><button class="btn">Search</button></div>
@@ -45,7 +46,7 @@ async function searchPage() {
     const d = await store.search(lastSearch);
     res.innerHTML = `<p class="mute small">${n(d.total)} buildings${d.total > d.results.length ? `, showing ${d.offset + 1}-${d.offset + d.results.length}` : ''}</p>
     <div class="card scroll" style="padding:0"><table><thead><tr><th>Address</th><th>Area</th><th>Type</th><th>Units</th><th>Built</th><th>Floors</th></tr></thead><tbody>
-    ${d.results.map((b) => `<tr class="click" data-id="${b.id}"><td><b>${esc(b.address || '(no address)')}</b></td><td>${esc(b.city || '')}, ${esc(b.state)} ${esc(b.zip || '')}</td><td>${badge(b.ownership_type)}</td><td>${n(b.units_res)}</td><td>${b.year_built || '-'}</td><td>${b.floors ? Math.round(b.floors) : '-'}</td></tr>`).join('') || '<tr><td colspan="6" class="mute">No buildings match.</td></tr>'}
+    ${d.results.map((b) => `<tr class="click" data-id="${b.id}"><td><b>${esc(b.name || b.address || '(no address)')}</b>${b.name && b.address ? `<br><span class="small mute">${esc(b.address)}</span>` : ''}</td><td>${esc(b.city || '')}, ${esc(b.state)} ${esc(b.zip || '')}</td><td>${badge(b.ownership_type)}</td><td>${n(b.units_res)}</td><td>${b.year_built || '-'}</td><td>${b.floors ? Math.round(b.floors) : '-'}</td></tr>`).join('') || '<tr><td colspan="6" class="mute">No buildings match.</td></tr>'}
     </tbody></table></div>
     <div style="display:flex;gap:8px;margin-top:12px">${d.offset > 0 ? '<button class="btn ghost sm" id="prev">Previous</button>' : ''}${d.offset + d.results.length < d.total ? '<button class="btn ghost sm" id="next">Next</button>' : ''}</div>`;
     res.querySelectorAll('tr.click').forEach((tr) => (tr.onclick = () => (location.hash = `#/b/${tr.dataset.id}`)));
@@ -59,21 +60,25 @@ async function searchPage() {
 // ---------- building ----------
 let tab = 'review';
 async function buildingPage(id) {
-  const d = await store.detail(id); const b = d.building; const r = d.review;
+  const d = await store.detail(id); const b = d.building; const r = d.review; const nyc = b.source === 'nyc_pluto';
+  const SRC = { nyc_pluto: 'NYC Dept. of City Planning (PLUTO)', fl_dbpr: 'Florida DBPR condominium and cooperative registry', il_cook: 'Cook County Assessor', ct_cama: 'Connecticut statewide parcel and CAMA file', md_sdat: 'Maryland SDAT real property file', pa_phila_opa: 'Philadelphia Office of Property Assessment' };
   const vclass = r.summary.fail ? 'fail' : r.verdict === 'Incomplete' ? 'unknown' : r.summary.warn ? 'warn' : '';
   const comPct = b.bldg_area ? (100 * (b.com_area || 0) / b.bldg_area).toFixed(1) + '%' : '-';
   view.innerHTML = `${banner}
   <p class="small noprint"><a href="#/search">&larr; Back to search</a></p>
   <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start">
-    <div><h2 style="margin-bottom:4px">${esc(b.address || '(no address)')}</h2><div class="mute">${esc(b.city || '')}, ${esc(b.state)} ${esc(b.zip || '')} &nbsp; ${badge(b.ownership_type)}</div></div>
-    <div class="noprint" style="display:flex;gap:8px"><button class="btn ghost sm" id="watch">${d.watched ? 'Watching' : 'Watch'}</button><button class="btn sm" id="enrich">${b.enriched_at ? 'Refresh records' : 'Pull live records'}</button></div>
+    <div><h2 style="margin-bottom:4px">${esc(b.name || b.address || '(no address)')}</h2><div class="mute">${b.name && b.address ? esc(b.address) + ', ' : ''}${esc(b.city || '')}, ${esc(b.state)} ${esc(b.zip || '')} &nbsp; ${badge(b.ownership_type)}</div></div>
+    <div class="noprint" style="display:flex;gap:8px"><button class="btn ghost sm" id="watch">${d.watched ? 'Watching' : 'Watch'}</button>${nyc ? `<button class="btn sm" id="enrich">${b.enriched_at ? 'Refresh records' : 'Pull live records'}</button>` : ''}</div>
   </div>
   <div class="facts">
     <div><span>Residential units</span><b>${n(b.units_res)}</b></div><div><span>Total units</span><b>${n(b.units_total)}</b></div>
     <div><span>Year built</span><b>${b.year_built || '-'}</b></div><div><span>Floors</span><b>${b.floors ? Math.round(b.floors) : '-'}</b></div>
     <div><span>Floor area</span><b>${n(b.bldg_area)} sf</b></div><div><span>Commercial</span><b>${comPct}</b></div>
-    <div><span>Parcel (BBL)</span><b>${esc(b.source_key)}</b></div><div><span>Unit lots</span><b>${d.unit_lots ? n(d.unit_lots) : '-'}</b></div>
+    ${nyc ? `<div><span>Parcel (BBL)</span><b>${esc(b.source_key)}</b></div><div><span>Unit lots</span><b>${d.unit_lots ? n(d.unit_lots) : '-'}</b></div>` : ''}
+    ${b.county ? `<div><span>County</span><b>${esc(b.county)}</b></div>` : ''}${b.recorded_date ? `<div><span>Recorded</span><b>${esc(b.recorded_date)}</b></div>` : ''}${b.reg_status ? `<div><span>Registry status</span><b>${esc(b.reg_status)}</b></div>` : ''}
   </div>
+  ${b.association || b.manager ? `<p class="small">${b.association ? `<b>Association:</b> ${esc(b.association)}` : ''}${b.manager ? ` &nbsp; <b>Managed by:</b> ${esc(b.manager)}` : ''}</p>` : ''}
+  <p class="small mute">Source: ${esc(SRC[b.source] || b.source)}${b.source_version ? ' (' + esc(b.source_version) + ')' : ''}</p>
   <div class="card verdict ${vclass}"><div><div class="small mute">Project review as of ${esc(r.as_of)}</div><h3 style="margin:0">${esc(r.verdict)}</h3></div>
     <div class="counts"><span class="pill fail">${r.summary.fail} fail</span><span class="pill warn">${r.summary.warn} warn</span><span class="pill pass">${r.summary.pass} pass</span><span class="pill unknown">${r.summary.unknown} open</span></div></div>
   <div class="msg" id="bmsg"></div>
@@ -82,7 +87,7 @@ async function buildingPage(id) {
   const msg = (t, ok) => { const m = document.getElementById('bmsg'); m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'err'); };
   const reload = () => buildingPage(id);
   document.querySelectorAll('.tabs button').forEach((x) => (x.onclick = () => { tab = x.dataset.t; reload(); }));
-  document.getElementById('enrich').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'Pulling...';
+  if (nyc) document.getElementById('enrich').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'Pulling...';
     try { const o = await store.enrich(id); await reload(); msg(o.cached ? 'Records are already up to date.' : `Pulled ${o.records} recorded documents and ${o.violations} violations.`, true); } catch (err) { msg(err.message); e.target.disabled = false; e.target.textContent = 'Pull live records'; } };
   document.getElementById('watch').onclick = async () => { try { await store.watch(id, !d.watched); reload(); } catch (err) { msg(err.message); } };
 
@@ -103,6 +108,7 @@ async function buildingPage(id) {
       ...(b.ownership_type === 'coop' ? [['underlying_mortgage_balance', 'Underlying mortgage balance ($)'], ['underlying_mortgage_maturity', 'Underlying mortgage maturity', 'date']] : [])];
     T.innerHTML = `<div class="card"><h3>Budget and financials</h3><p class="small mute">From the association budget, financial statements or reserve study. Your entries are private to your account.</p>
       <form id="ff">${form(fields, f)}<label>Notes</label><textarea name="notes" rows="2">${esc(f.notes || '')}</textarea><button class="btn" style="margin-top:12px">Save and re-score</button></form></div>
+      ${(d.reported_financials || []).length ? `<div class="card scroll" style="margin-top:14px"><h3>Reported to the state</h3><p class="small mute">Filed by ${esc(b.association)} with the state regulator. Public record.</p><table><thead><tr><th>Fiscal year end</th><th>Operating revenue</th><th>Operating expenses</th><th>Reserve fund revenue</th><th>Operating fund balance</th><th>Reserve fund balance</th></tr></thead><tbody>${d.reported_financials.map((x) => `<tr><td>${esc(x.fiscal_year_end)}</td><td>${usd(x.op_revenue)}</td><td>${usd(x.op_expenses)}</td><td>${usd(x.reserve_revenue)}</td><td>${usd(x.op_fund_balance)}</td><td>${usd(x.reserve_fund_balance)}</td></tr>`).join('')}</tbody></table></div>` : ''}
       ${d.financials.length > 1 ? `<p class="small mute">Earlier years on file: ${d.financials.slice(1).map((x) => x.fiscal_year).join(', ')}</p>` : ''}`;
     document.getElementById('ff').onsubmit = async (e) => { e.preventDefault(); const o = Object.fromEntries(new FormData(e.target));
       for (const k in o) if (!['notes', 'underlying_mortgage_maturity'].includes(k)) o[k] = o[k] === '' ? null : Number(o[k]);
@@ -137,14 +143,14 @@ async function buildingPage(id) {
     const DT = { DEED: 'Deed', MTGE: 'Mortgage', 'RPTT&RET': 'Transfer (co-op / tax return)', AGMT: 'Agreement', 'AL&R': 'Assignment of leases and rents', SAT: 'Satisfaction', RPTT: 'Transfer tax' };
     T.innerHTML = `<div class="card scroll"><h3>Recorded documents</h3>${d.records.length ? `<table><thead><tr><th>Date</th><th>Type</th><th>Unit</th><th>Amount</th><th>Document ID</th></tr></thead><tbody>
       ${d.records.map((x) => `<tr><td>${esc(x.doc_date || '-')}</td><td>${esc(DT[x.doc_type] || x.doc_type)}</td><td>${esc(x.unit || '-')}</td><td>${usd(x.amount)}</td><td class="small">${esc(x.doc_id)}</td></tr>`).join('')}</tbody></table>`
-      : '<p class="mute">Nothing loaded yet. Use "Pull live records" to fetch deeds, mortgages and co-op transfers from the city register (ACRIS).</p>'}
-      <p class="small mute">Source: NYC Department of Finance, ACRIS. Most recent 300 documents with a stated amount.</p></div>`;
+      : nyc ? '<p class="mute">Nothing loaded yet. Use "Pull live records" to fetch deeds, mortgages and co-op transfers from the city register (ACRIS).</p>' : '<p class="mute">Recorded documents are not connected for this jurisdiction yet. They sit with the county recorder.</p>'}
+      ${nyc ? '<p class="small mute">Source: NYC Department of Finance, ACRIS. Most recent 300 documents with a stated amount.</p>' : ''}</div>`;
   }
   if (tab === 'vio') {
     T.innerHTML = `<div class="card scroll"><h3>Violations</h3>${d.violations.length ? `<table><thead><tr><th>Issued</th><th>Agency</th><th>Status</th><th>Category</th><th>Description</th></tr></thead><tbody>
       ${d.violations.map((x) => `<tr><td>${esc(x.issued || '-')}</td><td>${esc(x.agency)}</td><td><span class="pill ${x.status === 'open' ? 'warn' : 'pass'}">${esc(x.status)}</span></td><td>${esc(x.category || '')}</td><td class="small">${esc(x.description || '')}</td></tr>`).join('')}</tbody></table>`
-      : '<p class="mute">Nothing loaded yet. Use "Pull live records" to fetch Department of Buildings and HPD violations.</p>'}
-      <p class="small mute">Sources: NYC Department of Buildings; NYC Housing Preservation and Development.</p></div>`;
+      : nyc ? '<p class="mute">Nothing loaded yet. Use "Pull live records" to fetch Department of Buildings and HPD violations.</p>' : '<p class="mute">Violation data is not connected for this jurisdiction yet.</p>'}
+      ${nyc ? '<p class="small mute">Sources: NYC Department of Buildings; NYC Housing Preservation and Development.</p>' : ''}</div>`;
   }
 }
 
@@ -164,14 +170,14 @@ async function coveragePage() {
   <div class="card scroll" style="padding:0"><table><thead><tr><th>Source</th><th>Publisher</th><th>Used for</th><th>Access</th><th>Status</th></tr></thead><tbody>
   ${src.national.map((s) => `<tr><td><b>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : esc(s.name)}</b></td><td>${esc(s.publisher)}</td><td>${esc(s.use)}</td><td>${esc(s.access.replace(/_/g, ' '))}</td><td>${esc(s.status)}</td></tr>`).join('')}</tbody></table></div>`;
   const draw = (f = '') => (document.getElementById('srows').innerHTML = src.states.filter((s) => (s.name + s.code).toLowerCase().includes(f.toLowerCase())).map((s) =>
-    `<tr><td><b>${esc(s.name)}</b></td><td>${loaded[s.code] ? n(loaded[s.code]) : '-'}</td><td><span class="pill ${L[s.parcel_level][1]}" style="min-width:128px">${L[s.parcel_level][0]}</span></td><td class="small">${esc(s.parcel_note)}</td><td class="small">${esc(s.registry)}</td><td class="small">${esc(s.reserve_inspection_law)}</td><td>${esc(s.coop_presence)}</td><td class="small">${esc(s.status)}</td></tr>`).join(''));
+    `<tr><td><b>${esc(s.name)}</b>${s.live_scope ? `<div class="small mute">${esc(s.live_scope)}</div>` : ''}</td><td>${loaded[s.code] ? n(loaded[s.code]) : '-'}</td><td><span class="pill ${L[s.parcel_level][1]}" style="min-width:128px">${L[s.parcel_level][0]}</span></td><td class="small">${esc(s.parcel_note)}</td><td class="small">${esc(s.registry)}</td><td class="small">${esc(s.reserve_inspection_law)}</td><td>${esc(s.coop_presence)}</td><td class="small">${esc(s.status)}</td></tr>`).join(''));
   draw(); document.getElementById('sfilter').oninput = (e) => draw(e.target.value);
 }
 
 // ---------- watchlist ----------
 async function watchlistPage() {
   const d = await store.watchlist();
-  view.innerHTML = `${banner}<h2>Watchlist</h2><div class="card scroll" style="padding:0"><table><tbody>${d.results.map((b) => `<tr class="click" data-id="${b.id}"><td><b>${esc(b.address)}</b></td><td>${esc(b.city || '')}, ${esc(b.state)}</td><td>${badge(b.ownership_type)}</td><td>${n(b.units_res)} units</td></tr>`).join('') || '<tr><td class="mute">No buildings yet. Open a building and choose Watch.</td></tr>'}</tbody></table></div>`;
+  view.innerHTML = `${banner}<h2>Watchlist</h2><div class="card scroll" style="padding:0"><table><tbody>${d.results.map((b) => `<tr class="click" data-id="${b.id}"><td><b>${esc(b.name || b.address)}</b></td><td>${esc(b.city || '')}, ${esc(b.state)}</td><td>${badge(b.ownership_type)}</td><td>${n(b.units_res)} units</td></tr>`).join('') || '<tr><td class="mute">No buildings yet. Open a building and choose Watch.</td></tr>'}</tbody></table></div>`;
   view.querySelectorAll('tr.click').forEach((tr) => (tr.onclick = () => (location.hash = `#/b/${tr.dataset.id}`)));
 }
 

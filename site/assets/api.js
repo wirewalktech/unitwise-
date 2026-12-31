@@ -30,7 +30,7 @@ const lsSet = (id, v) => localStorage.setItem(`uw_b_${id}`, JSON.stringify(v));
 const preview = {
   async search(p) {
     const d = await loadPreview(); const q = (p.q || '').toUpperCase();
-    let r = d.buildings.filter((b) => (!q || (b.address || '').includes(q) || b.zip === q) && (!p.type || b.ownership_type === p.type)
+    let r = d.buildings.filter((b) => (!q || (b.address || '').includes(q) || (b.name || '').toUpperCase().includes(q) || b.zip === q) && (!p.type || b.ownership_type === p.type)
       && (!p.state || b.state === p.state) && (!p.min_units || b.units_res >= Number(p.min_units)));
     r.sort((a, b) => b.units_res - a.units_res);
     const off = Number(p.offset || 0);
@@ -41,9 +41,10 @@ const preview = {
     if (!b) throw new Error('This building is not in the preview sample');
     const u = lsGet(id); const fin = [...u.financials].sort((a, c) => c.fiscal_year - a.fiscal_year);
     const answers = { ...prefill(b, fin[0]), ...u.answers };
-    return { building: b, unit_lots: 0, records: [], violations: [], financials: fin, insurance: u.insurance, answers, questionnaire: QUESTIONNAIRE,
+    const rep = (d.reported || {})[b.association] || [];
+    return { building: b, reported_financials: rep, unit_lots: 0, records: [], violations: [], financials: fin, insurance: u.insurance, answers, questionnaire: QUESTIONNAIRE,
       questionnaire_status: Object.keys(u.answers).length ? 'draft' : 'not started', watched: false,
-      review: buildReview({ building: b, financials: fin[0], insurance: u.insurance, answers }) };
+      review: buildReview({ building: b, financials: fin[0], insurance: u.insurance, answers, reported: rep[0] }) };
   },
   async saveFinancials(id, f) { const u = lsGet(id); u.financials = u.financials.filter((x) => x.fiscal_year !== f.fiscal_year).concat([f]); lsSet(id, u); },
   async saveInsurance(id, i) { const u = lsGet(id); u.insurance = u.insurance.filter((x) => x.coverage !== i.coverage).concat([i]); lsSet(id, u); },

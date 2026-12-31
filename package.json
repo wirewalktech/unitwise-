@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "node dev/server.js",
     "ingest:nyc": "node ingest/nyc-pluto.js",
+    "ingest:all": "node ingest/nyc-pluto.js && node ingest/fl-dbpr.js && node ingest/il-cook.js && node ingest/ct-cama.js && node ingest/md-sdat.js && node ingest/pa-phila.js && node ingest/build-site-data.js",
     "build:data": "node ingest/build-site-data.js",
     "test": "node --test test/*.test.js"
   }

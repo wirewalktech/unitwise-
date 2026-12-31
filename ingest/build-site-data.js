@@ -16,18 +16,25 @@ let md = `# Data sources\n\nAs of ${st.as_of}. Generated from \`data/sources/*.j
   + nat.sources.map((s) => `| ${s.url ? `[${s.name}](${s.url})` : s.name} | ${s.publisher} | ${s.use} | ${s.access.replace(/_/g, ' ')} | ${s.status} |`).join('\n')
   + `\n\n## State by state\n\nRecorded documents (declarations, master deeds, unit deeds, liens) sit with county recorders everywhere except where noted.\n\n`
   + `| State | Co-ops | Parcels | Parcel source | Registry / regulator | Reserve and inspection law | Recording | Status |\n|---|---|---|---|---|---|---|---|\n`
-  + st.states.map((s) => `| ${s.name}${s.live ? ' **(live: NYC)**' : ''} | ${s.coop_presence} | ${L[s.parcel_level]} | ${s.parcel_note} | ${s.registry} | ${s.reserve_inspection_law} | ${s.recorder} | ${s.status} |`).join('\n') + '\n';
+  + st.states.map((s) => `| ${s.name}${s.live ? ` **(live: ${s.live_scope})**` : ''} | ${s.coop_presence} | ${L[s.parcel_level]} | ${s.parcel_note} | ${s.registry} | ${s.reserve_inspection_law} | ${s.recorder} | ${s.status} |`).join('\n') + '\n';
 writeFileSync(join(root, 'docs/DATA_SOURCES.md'), md);
 
 const dbPath = join(root, 'unitwise.sqlite');
 if (existsSync(dbPath)) {
   const { DatabaseSync } = await import('node:sqlite');
   const db = new DatabaseSync(dbPath);
-  const cols = 'id, state, city, county, address, zip, ownership_type, bldg_class, year_built, floors, units_res, units_total, bldg_area, com_area, source, source_key';
-  const rows = [...db.prepare(`SELECT ${cols} FROM buildings WHERE ownership_type = 'condo' ORDER BY units_res DESC LIMIT 150`).all(),
-    ...db.prepare(`SELECT ${cols} FROM buildings WHERE ownership_type != 'condo' ORDER BY units_res DESC LIMIT 150`).all()];
+  const cols = 'id, state, city, county, address, zip, name, ownership_type, bldg_class, year_built, floors, units_res, units_total, bldg_area, com_area, source, source_key, source_version, association, manager, reg_status, recorded_date';
+  const rows = [];
+  for (const { state } of db.prepare('SELECT DISTINCT state FROM buildings ORDER BY 1').all()) {
+    rows.push(...db.prepare(`SELECT ${cols} FROM buildings WHERE state = ? AND ownership_type = 'condo' ORDER BY units_res DESC LIMIT 150`).all(state),
+      ...db.prepare(`SELECT ${cols} FROM buildings WHERE state = ? AND ownership_type != 'condo' ORDER BY units_res DESC LIMIT 100`).all(state));
+    if (state === 'FL') rows.push(...db.prepare(`SELECT ${cols.split(', ').map((c) => 'b.' + c).join(', ')} FROM buildings b WHERE b.state = 'FL' AND b.association IN (SELECT association FROM assoc_financials) AND b.id NOT IN (${rows.map((r) => r.id).join(',') || 0}) ORDER BY b.units_res DESC LIMIT 100`).all());
+  }
+  const reported = {};
+  const fq = db.prepare('SELECT fiscal_year_end, op_revenue, op_expenses, reserve_revenue, reserve_expenses, op_fund_balance, reserve_fund_balance FROM assoc_financials WHERE state = ? AND association = ? ORDER BY fiscal_year_end DESC');
+  for (const r of rows) if (r.association && !reported[r.association]) { const f = fq.all(r.state, r.association); if (f.length) reported[r.association] = f; }
   const coverage = db.prepare('SELECT state, ownership_type, COUNT(*) AS n, SUM(units_res) AS units FROM buildings GROUP BY 1, 2').all();
-  writeFileSync(join(root, 'site/data/preview.json'), JSON.stringify({ note: 'Public-record sample from NYC PLUTO. Owner names omitted.', coverage, buildings: rows }));
+  writeFileSync(join(root, 'site/data/preview.json'), JSON.stringify({ note: 'Public-record sample: the largest buildings in each loaded state. Owner names omitted.', coverage, reported, buildings: rows }));
   console.log(`preview.json: ${rows.length} buildings`);
 }
 console.log('site/data/sources.json and docs/DATA_SOURCES.md written');

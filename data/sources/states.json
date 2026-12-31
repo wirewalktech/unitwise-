@@ -22,7 +22,8 @@
    "reserve_inspection_law": "None",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "AK",
@@ -34,7 +35,8 @@
    "reserve_inspection_law": "None",
    "status": "reference",
    "recorder": "State Recorder's Office (statewide)",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "AZ",
@@ -46,7 +48,8 @@
    "reserve_inspection_law": "None",
    "status": "confirmed",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "AR",
@@ -58,7 +61,8 @@
    "reserve_inspection_law": "None",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "CA",
@@ -70,7 +74,8 @@
    "reserve_inspection_law": "Reserve study every 3 years; balcony inspections; added funding duties begin 2032",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "CO",
@@ -82,7 +87,8 @@
    "reserve_inspection_law": "Reserve policy required",
    "status": "confirmed",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "CT",
@@ -94,7 +100,8 @@
    "reserve_inspection_law": "Budget and reserve disclosure",
    "status": "confirmed",
    "recorder": "Town clerks record land documents",
-   "live": false
+   "live": true,
+   "live_scope": "Statewide: condo addresses with 2+ units"
   },
   {
    "code": "DE",
@@ -106,7 +113,8 @@
    "reserve_inspection_law": "Reserve study required (DUCIOA)",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "DC",
@@ -118,7 +126,8 @@
    "reserve_inspection_law": "None",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "FL",
@@ -130,7 +139,8 @@
    "reserve_inspection_law": "SIRS and milestone inspections for 3+ story buildings",
    "status": "confirmed",
    "recorder": "County-level recording",
-   "live": false
+   "live": true,
+   "live_scope": "Statewide: every registered condo and co-op, plus association financial filings"
   },
   {
    "code": "GA",
@@ -142,7 +152,8 @@
    "reserve_inspection_law": "None",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "HI",
@@ -154,7 +165,8 @@
    "reserve_inspection_law": "Reserve study and funding required",
    "status": "confirmed",
    "recorder": "Bureau of Conveyances (statewide)",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "ID",
@@ -166,7 +178,8 @@
    "reserve_inspection_law": "None",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "IL",
@@ -176,9 +189,10 @@
    "parcel_note": "Cook County open data is strong; others vary",
    "registry": "IDFPR Condo and Common Interest Community Ombudsperson",
    "reserve_inspection_law": "Reserve consideration in budget",
-   "status": "reference",
+   "status": "confirmed",
    "recorder": "County-level recording",
-   "live": false
+   "live": true,
+   "live_scope": "Cook County (Chicago area): every condo building"
   },
   {
    "code": "IN",
@@ -190,7 +204,8 @@
    "reserve_inspection_law": "None",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "IA",
@@ -202,7 +217,8 @@
    "reserve_inspection_law": "None",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "KS",
@@ -214,7 +230,8 @@
    "reserve_inspection_law": "None",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "KY",
@@ -226,7 +243,8 @@
    "reserve_inspection_law": "None",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "LA",
@@ -238,7 +256,8 @@
    "reserve_inspection_law": "None",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "ME",
@@ -250,7 +269,8 @@
    "reserve_inspection_law": "None",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "MD",
@@ -262,7 +282,8 @@
    "reserve_inspection_law": "Statewide reserve study law",
    "status": "confirmed",
    "recorder": "County-level recording",
-   "live": false
+   "live": true,
+   "live_scope": "Statewide: condo addresses with 2+ units"
   },
   {
    "code": "MA",
@@ -274,7 +295,8 @@
    "reserve_inspection_law": "None",
    "status": "reference",
    "recorder": "County registries; statewide MassLandRecords portal",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "MI",
@@ -286,7 +308,8 @@
    "reserve_inspection_law": "Reserve fund minimum by rule",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "MN",
@@ -298,7 +321,8 @@
    "reserve_inspection_law": "Reserve planning required (MCIOA)",
    "status": "confirmed",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "MS",
@@ -310,7 +334,8 @@
    "reserve_inspection_law": "None",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "MO",
@@ -322,7 +347,8 @@
    "reserve_inspection_law": "None",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "MT",
@@ -334,7 +360,8 @@
    "reserve_inspection_law": "None",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "NE",
@@ -346,7 +373,8 @@
    "reserve_inspection_law": "None",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "NV",
@@ -358,7 +386,8 @@
    "reserve_inspection_law": "Reserve study every 5 years",
    "status": "confirmed",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "NH",
@@ -370,7 +399,8 @@
    "reserve_inspection_law": "None",
    "status": "confirmed",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "NJ",
@@ -382,7 +412,8 @@
    "reserve_inspection_law": "Structural inspections and reserve studies (2024 law)",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "NM",
@@ -394,7 +425,8 @@
    "reserve_inspection_law": "None",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "NY",
@@ -406,7 +438,8 @@
    "reserve_inspection_law": "NYC facade (FISP) and parking structure inspections",
    "status": "confirmed",
    "recorder": "County-level recording",
-   "live": true
+   "live": true,
+   "live_scope": "New York City: every condo and co-op building"
   },
   {
    "code": "NC",
@@ -418,7 +451,8 @@
    "reserve_inspection_law": "None",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "ND",
@@ -430,7 +464,8 @@
    "reserve_inspection_law": "None",
    "status": "confirmed",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "OH",
@@ -442,7 +477,8 @@
    "reserve_inspection_law": "Reserve funding required unless waived",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "OK",
@@ -454,7 +490,8 @@
    "reserve_inspection_law": "None",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "OR",
@@ -466,7 +503,8 @@
    "reserve_inspection_law": "Reserve study required",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "PA",
@@ -476,9 +514,10 @@
    "parcel_note": "County assessment offices; Philadelphia and Allegheny open",
    "registry": "None",
    "reserve_inspection_law": "None",
-   "status": "reference",
+   "status": "confirmed",
    "recorder": "County-level recording",
-   "live": false
+   "live": true,
+   "live_scope": "Philadelphia: condo addresses with 2+ units"
   },
   {
    "code": "RI",
@@ -490,7 +529,8 @@
    "reserve_inspection_law": "None",
    "status": "reference",
    "recorder": "City and town clerks record land documents",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "SC",
@@ -502,7 +542,8 @@
    "reserve_inspection_law": "None",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "SD",
@@ -514,7 +555,8 @@
    "reserve_inspection_law": "None",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "TN",
@@ -526,7 +568,8 @@
    "reserve_inspection_law": "Reserve study law for condos",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "TX",
@@ -538,7 +581,8 @@
    "reserve_inspection_law": "None",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "UT",
@@ -550,7 +594,8 @@
    "reserve_inspection_law": "Reserve analysis every 6 years",
    "status": "confirmed",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "VT",
@@ -562,7 +607,8 @@
    "reserve_inspection_law": "None",
    "status": "reference",
    "recorder": "Town clerks record land documents",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "VA",
@@ -574,7 +620,8 @@
    "reserve_inspection_law": "Reserve study every 5 years",
    "status": "confirmed",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "WA",
@@ -586,7 +633,8 @@
    "reserve_inspection_law": "Annual reserve study (WUCIOA)",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "WV",
@@ -598,7 +646,8 @@
    "reserve_inspection_law": "None",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "WI",
@@ -610,7 +659,8 @@
    "reserve_inspection_law": "Statutory reserve account unless opted out",
    "status": "confirmed",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   },
   {
    "code": "WY",
@@ -622,7 +672,8 @@
    "reserve_inspection_law": "None",
    "status": "reference",
    "recorder": "County-level recording",
-   "live": false
+   "live": false,
+   "live_scope": null
   }
  ]
 }

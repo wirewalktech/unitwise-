@@ -67,6 +67,10 @@ CREATE TABLE IF NOT EXISTS buildings (
   lat REAL,
   lon REAL,
   source_version TEXT,
+  association TEXT,                  -- association / co-op corporation of record
+  manager TEXT,                      -- management company, where the source names one
+  reg_status TEXT,                   -- state registry status
+  recorded_date TEXT,                -- declaration recorded / incorporated
   enriched_at TEXT,
   updated_at TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE (source, source_key)
@@ -160,3 +164,16 @@ CREATE TABLE IF NOT EXISTS watchlist (
   added_at TEXT NOT NULL DEFAULT (datetime('now')),
   PRIMARY KEY (user_id, building_id)
 );
+
+-- Financials an association reported to a state regulator (public record), keyed by association name.
+CREATE TABLE IF NOT EXISTS assoc_financials (
+  state TEXT NOT NULL,
+  association TEXT NOT NULL,
+  fiscal_year_end TEXT NOT NULL,
+  op_revenue REAL, op_expenses REAL, reserve_revenue REAL, reserve_expenses REAL,
+  op_fund_balance REAL, reserve_fund_balance REAL,
+  source TEXT,
+  PRIMARY KEY (state, association, fiscal_year_end)
+);
+CREATE INDEX IF NOT EXISTS idx_bld_assoc ON buildings(state, association);
+CREATE INDEX IF NOT EXISTS idx_bld_name ON buildings(name);

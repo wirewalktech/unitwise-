@@ -22,8 +22,8 @@ npx wrangler deploy                         # prints the Worker URL
 Load the data:
 
 ```bash
-node ingest/nyc-pluto.js --sql out/nyc.sql
-cd worker && npx wrangler d1 execute unitwise --remote --file ../out/nyc.sql
+for s in nyc-pluto fl-dbpr il-cook ct-cama md-sdat pa-phila; do node ingest/$s.js --sql out/$s.sql; done
+cd worker && for f in ../out/*.sql; do npx wrangler d1 execute unitwise --remote --file $f; done
 ```
 
 Then set `API_BASE` in `site/assets/config.js` to the Worker URL and push. Check `ALLOWED_ORIGINS` and `SITE_URL` in `wrangler.toml` match where the site is served.

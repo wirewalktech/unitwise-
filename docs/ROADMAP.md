@@ -2,8 +2,10 @@
 
 Order follows open-data quality and condo / co-op volume. See [DATA_SOURCES.md](DATA_SOURCES.md).
 
-1. **Florida**: statewide tax-roll files give every condo unit; DBPR registry and the SIRS reporting database give compliance status. Highest value after NYC because of the milestone-inspection and reserve laws.
-2. **DC, Massachusetts, New Jersey, Maryland, Connecticut**: open statewide parcel files with condo property classes.
+Loaded: NYC, Florida, Cook County IL, Connecticut, Maryland, Philadelphia.
+
+1. **Florida, next layer**: SIRS and milestone-inspection status from DBPR; unit-level tax-roll data.
+2. **DC, Massachusetts, New Jersey**: open statewide parcel files with condo property classes (ArcGIS services, need connectors).
 3. **Hawaii, Virginia, Colorado, Nevada, Utah**: state association registries to match against parcels.
 4. **Cook County IL, California metros, Texas metros**: county connectors.
 5. **Everywhere else**: licensed parcel data (Regrid, ATTOM or similar) where no open file exists. Budget item.

@@ -33,6 +33,12 @@ As of 2026-12-30. Generated from `data/sources/*.json` by `npm run build:data`; 
 | [Housing maintenance code violations](https://data.cityofnewyork.us/resource/wvxf-dwi5.json) | NYC HPD | Housing violations. LIVE in Unitwise | open api | confirmed |
 | [Citywide rolling calendar sales](https://data.cityofnewyork.us/resource/usep-8jbt.json) | NYC Dept. of Finance | Last 12 months of sales incl. co-op and condo apartments | open api | confirmed |
 | [Florida condo / co-op registry and SIRS reporting database](https://www2.myfloridalicense.com/condominiums-and-cooperatives-sirs-reporting/) | Florida DBPR | Which associations have reported a completed Structural Integrity Reserve Study | web lookup | confirmed |
+| [Florida condominium and cooperative registry extracts](https://www2.myfloridalicense.com/condos-timeshares-mobile-homes/public-records/) | Florida DBPR | Every registered condo and co-op: name, address, units, recorded date, status, association, manager. LIVE in Unitwise | bulk | confirmed |
+| [Florida association key financial indicators](https://www2.myfloridalicense.com/sto/file_download/extracts/keyfinancialindicators.csv) | Florida DBPR | Operating and replacement fund figures reported by associations. The file is mostly timeshare associations, so only a few condos match. Loaded in Unitwise | bulk | confirmed |
+| [Cook County residential condominium unit characteristics](https://datacatalog.cookcountyil.gov/resource/3r7i-mrz4.json) | Cook County Assessor | Condo units by building PIN: unit counts, year built, building size. LIVE in Unitwise | open api | confirmed |
+| [Connecticut parcel and CAMA data](https://data.ct.gov/resource/rny9-6ak2.json) | State of Connecticut | Statewide assessor records incl. condo units. LIVE in Unitwise | open api | confirmed |
+| [Maryland real property assessments](https://opendata.maryland.gov/resource/ed4q-f8tm.json) | Maryland SDAT | Statewide property records incl. residential condominium land use. LIVE in Unitwise | open api | confirmed |
+| [Philadelphia property assessments](https://phl.carto.com/api/v2/sql) | Philadelphia OPA | Condo units by address. LIVE in Unitwise | open api | confirmed |
 
 ## State by state
 
@@ -46,21 +52,21 @@ Recorded documents (declarations, master deeds, unit deeds, liens) sit with coun
 | Arkansas | low | Statewide, open | Arkansas GIS Office statewide parcels | None | None | County-level recording | reference |
 | California | low | County by county | County assessors; no open statewide file | DRE subdivision public reports; associations file with Secretary of State | Reserve study every 3 years; balcony inspections; added funding duties begin 2032 | County-level recording | reference |
 | Colorado | low | Statewide, partial | State public parcel file covers opted-in counties | Division of Real Estate HOA Center: annual registration (C.R.S. 38-33.3-401) | Reserve policy required | County-level recording | confirmed |
-| Connecticut | low | Statewide, open | State GIS Office parcel and CAMA files | Conversions filed with Housing Commissioner; DCP registers managers only | Budget and reserve disclosure | Town clerks record land documents | confirmed |
+| Connecticut **(live: Statewide: condo addresses with 2+ units)** | low | Statewide, open | State GIS Office parcel and CAMA files | Conversions filed with Housing Commissioner; DCP registers managers only | Budget and reserve disclosure | Town clerks record land documents | confirmed |
 | Delaware | low | Statewide, open | FirstMap statewide parcels | Common Interest Community Ombudsperson (no registry) | Reserve study required (DUCIOA) | County-level recording | reference |
 | District of Columbia | moderate | Statewide, open | DC Open Data: tax lots, condo units, recorder index | DHCD condominium registration | None | County-level recording | reference |
-| Florida | moderate | Statewide, open | DOR tax-roll files; UF GeoPlan statewide parcels | DBPR Division of Condominiums: registry plus SIRS reporting database | SIRS and milestone inspections for 3+ story buildings | County-level recording | confirmed |
+| Florida **(live: Statewide: every registered condo and co-op, plus association financial filings)** | moderate | Statewide, open | DOR tax-roll files; UF GeoPlan statewide parcels | DBPR Division of Condominiums: registry plus SIRS reporting database | SIRS and milestone inspections for 3+ story buildings | County-level recording | confirmed |
 | Georgia | low | County by county | County assessors (most via qPublic) | None | None | County-level recording | reference |
 | Hawaii | moderate | Statewide, open | State GIS TMK parcels | Real Estate Commission: biennial association registration (HRS 514B-103); developer public reports | Reserve study and funding required | Bureau of Conveyances (statewide) | confirmed |
 | Idaho | low | County by county | County assessors | None | None | County-level recording | reference |
-| Illinois | moderate | County by county | Cook County open data is strong; others vary | IDFPR Condo and Common Interest Community Ombudsperson | Reserve consideration in budget | County-level recording | reference |
+| Illinois **(live: Cook County (Chicago area): every condo building)** | moderate | County by county | Cook County open data is strong; others vary | IDFPR Condo and Common Interest Community Ombudsperson | Reserve consideration in budget | County-level recording | confirmed |
 | Indiana | low | Statewide, open | IndianaMap statewide parcel harvest | None | None | County-level recording | reference |
 | Iowa | low | County by county | County assessors (Beacon / Vanguard portals) | None | None | County-level recording | reference |
 | Kansas | low | County by county | County appraisers; statewide file restricted | None | None | County-level recording | reference |
 | Kentucky | low | County by county | County PVA offices | None | None | County-level recording | reference |
 | Louisiana | low | County by county | Parish assessors | None | None | County-level recording | reference |
 | Maine | low | Statewide, partial | State parcels for participating towns | None | None | County-level recording | reference |
-| Maryland | moderate | Statewide, open | SDAT property data and MD iMAP parcels | Secretary of State registers condo public offering statements; Montgomery and Prince George's counties register associations | Statewide reserve study law | County-level recording | confirmed |
+| Maryland **(live: Statewide: condo addresses with 2+ units)** | moderate | Statewide, open | SDAT property data and MD iMAP parcels | Secretary of State registers condo public offering statements; Montgomery and Prince George's counties register associations | Statewide reserve study law | County-level recording | confirmed |
 | Massachusetts | low | Statewide, open | MassGIS standardized assessor parcels; MassLandRecords for deeds | None (master deeds at registries of deeds) | None | County registries; statewide MassLandRecords portal | reference |
 | Michigan | low | County by county | County equalization / register of deeds | None (master deeds recorded by county) | Reserve fund minimum by rule | County-level recording | reference |
 | Minnesota | moderate | Statewide, partial | Open parcels for opted-in counties (Twin Cities metro is open) | None | Reserve planning required (MCIOA) | County-level recording | confirmed |
@@ -72,13 +78,13 @@ Recorded documents (declarations, master deeds, unit deeds, liens) sit with coun
 | New Hampshire | low | Statewide, partial | NH GRANIT parcel mosaic | Attorney General: declarant condo registration (RSA 356-B:51) | None | County-level recording | confirmed |
 | New Jersey | moderate | Statewide, open | NJGIN parcels with MOD-IV tax list | DCA Planned Real Estate Development registration | Structural inspections and reserve studies (2024 law) | County-level recording | reference |
 | New Mexico | low | County by county | County assessors | None | None | County-level recording | reference |
-| New York **(live: NYC)** | high | Statewide, partial | State parcel program is open for participating counties; NYC fully open | Attorney General Real Estate Finance Bureau: condo and co-op offering plans | NYC facade (FISP) and parking structure inspections | County-level recording | confirmed |
+| New York **(live: New York City: every condo and co-op building)** | high | Statewide, partial | State parcel program is open for participating counties; NYC fully open | Attorney General Real Estate Finance Bureau: condo and co-op offering plans | NYC facade (FISP) and parking structure inspections | County-level recording | confirmed |
 | North Carolina | low | Statewide, open | NC OneMap statewide parcels | None | None | County-level recording | reference |
 | North Dakota | low | Statewide, open | ND GIS Hub statewide parcels | None | None | County-level recording | confirmed |
 | Ohio | low | County by county | County auditors (strong open sites) | None | Reserve funding required unless waived | County-level recording | reference |
 | Oklahoma | low | County by county | County assessors | None | None | County-level recording | reference |
 | Oregon | low | County by county | ORMAP viewer; data by county | Associations file annual reports with Secretary of State | Reserve study required | County-level recording | reference |
-| Pennsylvania | low | County by county | County assessment offices; Philadelphia and Allegheny open | None | None | County-level recording | reference |
+| Pennsylvania **(live: Philadelphia: condo addresses with 2+ units)** | low | County by county | County assessment offices; Philadelphia and Allegheny open | None | None | County-level recording | confirmed |
 | Rhode Island | low | Statewide, partial | RIGIS parcel compilation | None | None | City and town clerks record land documents | reference |
 | South Carolina | low | County by county | County assessors | Dept. of Consumer Affairs collects HOA complaints | None | County-level recording | reference |
 | South Dakota | low | County by county | County equalization offices | None | None | County-level recording | reference |
