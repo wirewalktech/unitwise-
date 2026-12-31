@@ -6,7 +6,7 @@ Three pieces: the site (GitHub Pages), the API (Cloudflare Worker + D1), and Str
 
 1. Repo **Settings > Pages > Source: GitHub Actions**.
 2. Push to `main`. The workflow in `.github/workflows/pages.yml` publishes `site/`.
-3. The site is now up in preview mode at `https://wirewalktech.github.io/unitwise/`.
+3. The site is now up in preview mode at `https://wirewalktech.github.io/unitwise-/`.
 
 Pages on a private repo needs a paid GitHub plan; on a free plan the repo has to be public.
 

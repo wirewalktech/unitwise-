@@ -6,7 +6,7 @@ compatibility_date = "2026-06-01"
 # Origins allowed to call the API (the GitHub Pages site and any custom domain).
 ALLOWED_ORIGINS = "https://wirewalktech.github.io"
 # Where Stripe sends people back to after checkout.
-SITE_URL = "https://wirewalktech.github.io/unitwise"
+SITE_URL = "https://wirewalktech.github.io/unitwise-"
 
 [[d1_databases]]
 binding = "DB"
