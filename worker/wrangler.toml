@@ -1,0 +1,19 @@
+name = "unitwise-api"
+main = "index.js"
+compatibility_date = "2026-06-01"
+
+[vars]
+# Origins allowed to call the API (the GitHub Pages site and any custom domain).
+ALLOWED_ORIGINS = "https://wirewalktech.github.io"
+# Where Stripe sends people back to after checkout.
+SITE_URL = "https://wirewalktech.github.io/unitwise"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "unitwise"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"   # from: wrangler d1 create unitwise
+migrations_dir = "../db/migrations"
+
+# Secrets (set with `wrangler secret put NAME`, never commit them):
+#   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PRICE_PRO, STRIPE_PRICE_TEAM
+# Optional: SOCRATA_APP_TOKEN

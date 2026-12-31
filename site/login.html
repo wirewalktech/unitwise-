@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in - Unitwise</title><link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23146b4a%27/%3E%3Cpath d=%27M9 9v9a7 7 0 0014 0V9%27 fill=%27none%27 stroke=%27%23c5e86c%27 stroke-width=%273.5%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="./"><i></i>Unitwise</a></div></header>
+<div class="wrap"><div class="card auth">
+  <div class="seg"><button id="t-login" class="on">Sign in</button><button id="t-reg">Create account</button></div>
+  <div id="preview" class="note" hidden>The account service is not connected yet, so sign-in is off. You can still <a href="app.html">explore the preview</a>.</div>
+  <form id="f">
+    <div id="reg-only" hidden>
+      <label for="name">Name</label><input id="name" autocomplete="name">
+      <label for="org">Company</label><input id="org" autocomplete="organization">
+      <label for="role">I work as a</label>
+      <select id="role"><option value="lender">Lender / mortgage</option><option value="insurer">Insurance</option><option value="attorney">Attorney / title</option><option value="board">Board member</option><option value="manager">Property manager</option><option value="buyer">Buyer / owner</option><option value="other">Other</option></select>
+    </div>
+    <label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
+    <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required minlength="10">
+    <div class="small mute" id="pw-hint" hidden>At least 10 characters.</div>
+    <div class="msg err" id="err"></div>
+    <button class="btn" style="width:100%;margin-top:8px" id="go">Sign in</button>
+  </form>
+</div></div>
+<script src="assets/config.js"></script>
+<script type="module">
+import { api, isPreview, setSession } from './assets/api.js';
+const $ = (id) => document.getElementById(id);
+let mode = location.hash === '#register' ? 'register' : 'login';
+function render() {
+  $('t-login').className = mode === 'login' ? 'on' : ''; $('t-reg').className = mode === 'register' ? 'on' : '';
+  $('reg-only').hidden = $('pw-hint').hidden = mode !== 'register';
+  $('go').textContent = mode === 'login' ? 'Sign in' : 'Create account';
+  $('password').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+}
+$('t-login').onclick = (e) => { e.preventDefault(); mode = 'login'; render(); };
+$('t-reg').onclick = (e) => { e.preventDefault(); mode = 'register'; render(); };
+if (isPreview) { $('preview').hidden = false; $('go').disabled = true; }
+$('f').onsubmit = async (e) => {
+  e.preventDefault(); $('err').textContent = ''; $('go').disabled = true;
+  try {
+    const body = { email: $('email').value, password: $('password').value };
+    if (mode === 'register') Object.assign(body, { name: $('name').value, org: $('org').value, role: $('role').value });
+    setSession(await api('POST', `/api/auth/${mode}`, body));
+    location.href = 'app.html';
+  } catch (err) { $('err').textContent = err.message; $('go').disabled = false; }
+};
+render();
+</script>
+</body></html>

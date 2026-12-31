@@ -1,0 +1,162 @@
+-- Unitwise schema. SQLite dialect: runs unchanged on Cloudflare D1 and on local SQLite.
+
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT NOT NULL UNIQUE,
+  name TEXT,
+  org TEXT,
+  role TEXT,                         -- lender | insurer | attorney | board | manager | buyer | other
+  pw_hash TEXT NOT NULL,
+  pw_salt TEXT NOT NULL,
+  plan TEXT NOT NULL DEFAULT 'free', -- free | pro | team
+  stripe_customer_id TEXT,
+  stripe_subscription_id TEXT,
+  subscription_status TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS login_attempts (
+  email TEXT NOT NULL,
+  at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_login_attempts ON login_attempts(email, at);
+
+CREATE TABLE IF NOT EXISTS usage (
+  user_id INTEGER NOT NULL,
+  day TEXT NOT NULL,
+  building_id INTEGER NOT NULL,
+  PRIMARY KEY (user_id, day, building_id)
+);
+
+CREATE TABLE IF NOT EXISTS stripe_events (
+  id TEXT PRIMARY KEY,
+  type TEXT,
+  received_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- One row per condo / co-op project (building or billing lot).
+CREATE TABLE IF NOT EXISTS buildings (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  source TEXT NOT NULL,              -- e.g. nyc_pluto
+  source_key TEXT NOT NULL,          -- e.g. BBL
+  state TEXT NOT NULL,
+  county TEXT,
+  city TEXT,
+  address TEXT,
+  zip TEXT,
+  name TEXT,
+  ownership_type TEXT NOT NULL,      -- condo | coop | condop
+  bldg_class TEXT,
+  year_built INTEGER,
+  floors REAL,
+  units_res INTEGER,
+  units_total INTEGER,
+  bldg_area INTEGER,
+  com_area INTEGER,
+  lot_area INTEGER,
+  owner_name TEXT,
+  assessed_total REAL,
+  condo_no TEXT,
+  lat REAL,
+  lon REAL,
+  source_version TEXT,
+  enriched_at TEXT,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (source, source_key)
+);
+CREATE INDEX IF NOT EXISTS idx_bld_state ON buildings(state, ownership_type);
+CREATE INDEX IF NOT EXISTS idx_bld_addr ON buildings(address);
+CREATE INDEX IF NOT EXISTS idx_bld_zip ON buildings(zip);
+
+CREATE TABLE IF NOT EXISTS units (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  building_id INTEGER NOT NULL REFERENCES buildings(id) ON DELETE CASCADE,
+  unit TEXT,
+  parcel_id TEXT,
+  UNIQUE (building_id, parcel_id)
+);
+
+CREATE TABLE IF NOT EXISTS records (       -- recorded documents: deeds, mortgages, co-op transfers
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  building_id INTEGER NOT NULL REFERENCES buildings(id) ON DELETE CASCADE,
+  doc_id TEXT NOT NULL,
+  doc_type TEXT,
+  doc_date TEXT,
+  amount REAL,
+  parcel_id TEXT,
+  unit TEXT,
+  source TEXT,
+  UNIQUE (building_id, doc_id, parcel_id)
+);
+
+CREATE TABLE IF NOT EXISTS violations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  building_id INTEGER NOT NULL REFERENCES buildings(id) ON DELETE CASCADE,
+  agency TEXT,
+  ref TEXT,
+  category TEXT,
+  status TEXT,                       -- open | closed
+  issued TEXT,
+  description TEXT,
+  UNIQUE (building_id, agency, ref)
+);
+
+-- User-entered project data (private to the user who entered it).
+CREATE TABLE IF NOT EXISTS financials (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  building_id INTEGER NOT NULL REFERENCES buildings(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  fiscal_year INTEGER NOT NULL,
+  assessment_income REAL,            -- annual budgeted assessments / maintenance
+  operating_expenses REAL,
+  reserve_contribution REAL,         -- annual budgeted reserve allocation
+  reserve_balance REAL,
+  reserve_study_year INTEGER,
+  units_delinquent_60 INTEGER,
+  special_assessment_total REAL,
+  underlying_mortgage_balance REAL,  -- co-ops
+  underlying_mortgage_maturity TEXT, -- co-ops
+  largest_owner_units INTEGER,
+  owner_occupied_units INTEGER,
+  notes TEXT,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (building_id, user_id, fiscal_year)
+);
+
+CREATE TABLE IF NOT EXISTS insurance (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  building_id INTEGER NOT NULL REFERENCES buildings(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  coverage TEXT NOT NULL,            -- property | liability | fidelity | flood | do | umbrella | boiler | wind
+  carrier TEXT,
+  coverage_limit REAL,
+  deductible REAL,
+  replacement_cost REAL,
+  expires TEXT,
+  notes TEXT,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS questionnaires (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  building_id INTEGER NOT NULL REFERENCES buildings(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  answers TEXT NOT NULL DEFAULT '{}',
+  status TEXT NOT NULL DEFAULT 'draft',
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (building_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS watchlist (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  building_id INTEGER NOT NULL REFERENCES buildings(id) ON DELETE CASCADE,
+  added_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, building_id)
+);
